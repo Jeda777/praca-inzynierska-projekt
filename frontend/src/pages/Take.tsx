@@ -141,8 +141,7 @@ const Take = () => {
             setQuizResult({
               ...data,
             })
-            setSelectedAnswers([])
-            userAnswers.current = []
+
             toast.success(`Quiz zakończony! Twój wynik: ${data.score}/${data.maxPoints}`)
           },
           onError: () => {
@@ -154,6 +153,25 @@ const Take = () => {
       setCurrentIndex((prev) => prev + 1)
     }
   }
+
+  const clearState = () => {
+    setSelectedAnswers([])
+    userAnswers.current = []
+    setQuizResult(null)
+    setCurrentIndex(0)
+  }
+
+  useEffect(() => {
+    return () => {
+      clearState()
+    }
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      clearState()
+    }
+  }, [params])
 
   return (
     <div>

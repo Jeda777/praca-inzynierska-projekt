@@ -20,7 +20,6 @@ export const useUserStore = create<UserStore>()(
       userData: null,
       setUserData: (data: UserData) => set({ userData: data }),
       logout: () => {
-        console.log('Logging out user')
         set({ userData: null })
       },
     }),

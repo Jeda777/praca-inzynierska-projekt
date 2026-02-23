@@ -45,7 +45,7 @@ const QuizCard = ({ quiz, currentUserId }: props) => {
             <CardTitle className='text-xl font-bold'>{quiz.title}</CardTitle>
             {isOwner && (
               <DropdownMenu>
-                <DropdownMenuTrigger>
+                <DropdownMenuTrigger title='Rozwiń opcje edycji quizu'>
                   <EllipsisVertical className='size-4' />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className='w-50'>

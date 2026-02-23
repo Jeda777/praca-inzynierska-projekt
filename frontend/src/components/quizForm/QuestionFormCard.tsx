@@ -110,7 +110,7 @@ export const QuestionFormCard = withQuizForm({
                   handleChange(val as QuestionType)
                 }}
               >
-                <SelectTrigger className='md:w-45'>
+                <SelectTrigger title='Zmień rodzaj pytania' className='md:w-45'>
                   <SelectValue>
                     {value === QuestionType.SingleChoice
                       ? 'Jednokrotny wybór'

@@ -48,7 +48,13 @@ export const AnswerForm = withQuizForm({
                 return (
                   <form.Field
                     name={`questions[${currentQuestionIndex}].answers[${answerIndex}].isCorrect`}
-                    children={({ state: { value }, handleChange }) => <Checkbox checked={value} onCheckedChange={handleChange} />}
+                    children={({ state: { value }, handleChange }) => (
+                      <Checkbox
+                        aria-label={`Odpowiedź ${answerIndex + 1} jest poprawna`}
+                        checked={value}
+                        onCheckedChange={handleChange}
+                      />
+                    )}
                   />
                 )
               } else {
@@ -59,6 +65,7 @@ export const AnswerForm = withQuizForm({
                       <input
                         className='accent-primary'
                         type='radio'
+                        aria-label={`Odpowiedź ${answerIndex + 1} jest poprawna`}
                         name={`correct-${currentQuestionIndex}`}
                         checked={value}
                         onChange={() => {
@@ -77,6 +84,7 @@ export const AnswerForm = withQuizForm({
           children={({ state: { value }, handleChange }) => (
             <Input
               value={value}
+              aria-label={`Treść odpowiedzi ${answerIndex + 1}`}
               onChange={(e) => handleChange(e.target.value)}
               className={`flex-1 ${form.getFieldValue(`questions[${currentQuestionIndex}].answers[${answerIndex}].isCorrect`) ? 'bg-primary-foreground text-primary' : ''}`}
             />
@@ -92,6 +100,7 @@ export const AnswerForm = withQuizForm({
                 <Button
                   variant='destructive'
                   size='icon'
+                  title={`Usuń odpowiedź ${answerIndex + 1}`}
                   onClick={() => handleRemoveAnswer(answerIndex)}
                   className='md:opacity-0 md:group-hover:opacity-100'
                 >

@@ -12,11 +12,12 @@ export const QuestionButton = withQuizForm({
     onDelete: () => {},
   },
   render: function Render({ form, questionIndex, onClick, isActive, onDelete }) {
+    console.log(isActive)
     return (
       <div
         onClick={onClick}
-        className={`p-3 rounded-lg border cursor-pointer transition-all flex items-center gap-2 group ${
-          isActive ? 'border bg-primary-foreground' : ''
+        className={`p-3 rounded-lg border cursor-pointer transition-all flex items-center gap-2 group focus-within:ring-2 ring-inset ${
+          isActive ? 'border border-primary' : ''
         }`}
       >
         <span className='shrink-0 w-6 h-6 flex items-center justify-center rounded-full bg-background text-xs font-semibold'>
@@ -44,6 +45,7 @@ export const QuestionButton = withQuizForm({
           variant='destructive'
           size='icon'
           className='h-6 w-6 opacity-0 group-hover:opacity-100'
+          title={`usuń pytanie ${questionIndex + 1}`}
           onClick={(e) => {
             e.stopPropagation()
             onDelete()

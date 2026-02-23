@@ -168,7 +168,13 @@ export default function QuizEditor() {
                 <form.Field
                   name='isPublic'
                   children={(field) => (
-                    <Checkbox id='isPublic' checked={field.state.value} onCheckedChange={(e) => field.handleChange(e)} />
+                    <Checkbox
+                      id='isPublic'
+                      name='publiczny'
+                      aria-label='Czy quiz jest publiczny'
+                      checked={field.state.value}
+                      onCheckedChange={(e) => field.handleChange(e)}
+                    />
                   )}
                 />
                 <Label htmlFor='isPublic'>Publiczny</Label>
