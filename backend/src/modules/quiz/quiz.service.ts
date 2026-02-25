@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   Logger,
   NotFoundException,
@@ -65,34 +66,24 @@ export class QuizService {
     }
   }
 
-  public async getQuiz(
-    quizId: number,
-    userId?: number,
-    includeCorrectAnswers: boolean = false,
-  ): Promise<QuizRes> {
+  public async getQuiz(quizId: number, userId: number): Promise<QuizRes> {
     const qb = this.quizRepository
       .createQueryBuilder('quiz')
       .where('quiz.id = :quizId', { quizId })
-      .leftJoin('quiz.questions', 'question')
-      .leftJoin('question.answers', 'answer');
-
-    qb.select(['quiz', 'question']);
-
-    if (includeCorrectAnswers && userId) {
-      qb.andWhere('quiz.ownerId = :userId', { userId }).addSelect('answer');
-    } else {
-      qb.andWhere('quiz.isPublic = true OR quiz.ownerId = :userId', { userId })
-        .addSelect('answer.id')
-        .addSelect('answer.content')
-        .addSelect('answer.questionId')
-        .addSelect('answer.number');
-    }
+      .leftJoinAndSelect('quiz.questions', 'question')
+      .leftJoinAndSelect('question.answers', 'answer');
 
     const quiz = await qb.getOne();
 
     if (!quiz) {
       throw new NotFoundException(
         'Quiz not found or you do not have permission to fetch it with correct answers.',
+      );
+    }
+
+    if (quiz.ownerId !== userId) {
+      throw new ForbiddenException(
+        'You do not have permission to fetch this quiz.',
       );
     }
 
@@ -226,20 +217,21 @@ export class QuizService {
     quiz.finishCount += 1;
     await this.quizRepository.save(quiz);
 
-    const userResult = userId
-      ? await this.userResultRepository.findOne({
-          where: { quizId, userId },
-          order: { id: 'DESC' },
-          relations: {
-            userAnswers: true,
-          },
-        })
-      : null;
+    const userResult =
+      userId !== undefined
+        ? await this.userResultRepository.findOne({
+            where: { quizId, userId },
+            order: { id: 'DESC' },
+            relations: {
+              userAnswers: true,
+            },
+          })
+        : null;
 
     const userAnswers = userResult
       ? await this.getUserAnswers(userResult)
       : dto.answers;
-    this.logger.debug(userAnswers);
+
     if (!userAnswers) {
       throw new BadRequestException(
         'Answers are required for quiz resolution.',
@@ -304,7 +296,7 @@ export class QuizService {
       await manager.delete(QuestionEntity, { quizId: quizId });
 
       quizToUpdate.title = title;
-      quizToUpdate.description = description;
+      quizToUpdate.description = description || null;
       quizToUpdate.isPublic = isPublic;
       quizToUpdate.defaultTimePerQuestion = defaultTimePerQuestion;
       quizToUpdate.maxPoints = questions.reduce((sum, q) => sum + q.points, 0);

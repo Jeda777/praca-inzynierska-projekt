@@ -7,10 +7,16 @@ import {
 } from 'src/common/database/repositories';
 import { UserService } from './user.service';
 import { UserController } from './user.controller';
+import { LoginAttemptsService } from './login-attempts.service';
 
 @Module({
   imports: [TypeOrmModule.forFeature([UserEntity, UserResultEntity])],
   controllers: [UserController],
-  providers: [UserRepository, UserService, UserResultRepository],
+  providers: [
+    UserRepository,
+    UserService,
+    UserResultRepository,
+    LoginAttemptsService,
+  ],
 })
 export class UserModule {}

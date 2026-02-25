@@ -7,6 +7,7 @@ import {
   Param,
   Post,
   Query,
+  Req,
   Res,
   UseGuards,
 } from '@nestjs/common';
@@ -18,10 +19,14 @@ import { ApiOkResponse } from '@nestjs/swagger';
 import { JwtGuard } from 'src/common/guards';
 import { type TokenPayload } from 'src/common/types';
 import { UserResultQueryDto } from './models/dtos/user-result-query.dto';
+import { LoginAttemptsService } from './login-attempts.service';
 
 @Controller()
 export class UserController {
-  constructor(private readonly userService: UserService) {}
+  constructor(
+    private readonly userService: UserService,
+    private readonly loginAttemptsService: LoginAttemptsService,
+  ) {}
 
   @Get('users/:id/results')
   @UseGuards(JwtGuard)
@@ -46,16 +51,32 @@ export class UserController {
     @Body() dto: LoginDto,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const authRes = await this.userService.login(dto);
-    this.setRefreshCookie(res, authRes.refreshToken);
-    return this.stripRefresh(authRes);
+    const email = dto.email;
+    this.loginAttemptsService.checkBlocked(email);
+
+    try {
+      const authRes = await this.userService.login(dto);
+      this.setRefreshCookie(res, authRes.refreshToken);
+
+      this.loginAttemptsService.reset(email);
+
+      return this.stripRefresh(authRes);
+    } catch (error) {
+      this.loginAttemptsService.registerFailedAttempt(email);
+      throw error;
+    }
   }
 
   @Post('refresh')
   @HttpCode(200)
   @ApiOkResponse({ type: AuthRes })
-  refresh(@Cookies('refreshToken') refreshToken: string) {
-    return this.userService.refresh(refreshToken);
+  async refresh(
+    @Cookies('refreshToken') refreshToken: string,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const authRes = await this.userService.refresh(refreshToken);
+    this.setRefreshCookie(res, authRes.refreshToken);
+    return this.stripRefresh(authRes);
   }
 
   @Post('register')
@@ -68,6 +89,18 @@ export class UserController {
     const authRes = await this.userService.register(dto);
     this.setRefreshCookie(res, authRes.refreshToken);
     return this.stripRefresh(authRes);
+  }
+
+  @Post('logout')
+  @HttpCode(200)
+  @UseGuards(JwtGuard)
+  @ApiOkResponse()
+  async logout(
+    @Res({ passthrough: true }) res: Response,
+    @User() user: TokenPayload,
+  ) {
+    this.userService.logout(user.id);
+    res.clearCookie('refreshToken');
   }
 
   private setRefreshCookie(res: Response, token: string) {

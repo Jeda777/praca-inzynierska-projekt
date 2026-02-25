@@ -4,6 +4,7 @@ import { useLogin } from '@/hooks/useAuthService'
 import { useUserStore } from '@/stores/user-store'
 import { toast } from 'sonner'
 import { useForm } from '@tanstack/react-form'
+import { AxiosError } from 'axios'
 
 const formSchema = z.object({
   email: z.string({ message: 'Email jest wymagany' }).email({ message: 'Nieprawidłowy adres email' }),
@@ -32,8 +33,11 @@ const LoginForm = ({ onRegisterClick, onOpenChange }: props) => {
           setUserData(data)
           onOpenChange(false)
         },
-        onError: () => {
-          toast.error('Nie udało się zalogować. Sprawdź swoje dane i spróbuj ponownie.')
+        onError: (error) => {
+          if (error instanceof AxiosError && error.response?.status === 423) {
+            toast.error('Zbyt dużo nieudanych prób logowania. Twoje konto jest zablokowane.')
+          }
+          toast.error('Nie udało się zalogować. Sprawdź swoje dane.')
         },
       })
     },

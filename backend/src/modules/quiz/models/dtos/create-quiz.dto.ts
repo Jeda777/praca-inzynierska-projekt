@@ -77,7 +77,7 @@ export class CreateQuizDto {
   @IsString()
   @IsNotEmpty()
   @IsOptional()
-  description: string;
+  description?: string;
 
   @ApiProperty()
   @IsBoolean()

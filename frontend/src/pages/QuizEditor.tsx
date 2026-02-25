@@ -17,6 +17,7 @@ export default function QuizEditor() {
     data: editingQuiz,
     isError,
     isLoading,
+    error,
   } = useGetQuiz(params.id ? parseInt(params.id) : undefined, { includeCorrectAnswers: true })
 
   const { mutate: mutateCreate } = useCreateQuiz()
@@ -72,7 +73,12 @@ export default function QuizEditor() {
 
   useEffect(() => {
     if (isError) {
-      toast.error('Coś poszło nie tak podczas ładowania quizu')
+      if (error?.response?.status === 403) {
+        toast.error('Nie masz uprawnień do edycji tego quizu')
+      } else {
+        toast.error('Coś poszło nie tak podczas ładowania quizu')
+      }
+
       navigate('/profile')
     }
   }, [isError, navigate])

@@ -36,6 +36,13 @@ export const useGetQuiz = (id?: number, query?: { includeCorrectAnswers?: boolea
     queryKey: ['quiz', id, query],
     queryFn: () => getQuiz(id!, query),
     enabled: !!id,
+    retry: (failureCount, error: any) => {
+      if (error?.response?.status === 403 || error?.response?.status === 404) {
+        return false
+      }
+
+      return failureCount < 3
+    },
   })
 }
 

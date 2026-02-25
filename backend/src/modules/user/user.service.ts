@@ -87,7 +87,11 @@ export class UserService {
     return this.buildAuthInternalResponse(user);
   }
 
-  public async refresh(refreshToken: string): Promise<AuthRes> {
+  public async logout(userId: number): Promise<void> {
+    await this.userRepository.update(userId, { refreshToken: null });
+  }
+
+  public async refresh(refreshToken: string): Promise<AuthInternalRes> {
     const payload = await this.jwtService.verifyRefreshToken(refreshToken);
 
     const user = await this.userRepository.findOne({
@@ -99,7 +103,7 @@ export class UserService {
 
     if (!isValid) throw new UnauthorizedException();
 
-    return this.buildAuthResponse(user);
+    return this.buildAuthInternalResponse(user);
   }
 
   public async register(dto: RegisterDto): Promise<AuthInternalRes> {
@@ -129,16 +133,10 @@ export class UserService {
     const accessToken = await this.jwtService.generateAccessToken(payload);
     const refreshToken = await this.jwtService.generateRefreshToken(payload);
 
-    user.refreshToken = await bcrypt.hash(refreshToken, 10);
-    await this.userRepository.save(user);
+    await this.userRepository.update(user.id, {
+      refreshToken: await bcrypt.hash(refreshToken, 8),
+    });
 
     return { ...payload, accessToken, refreshToken };
-  }
-
-  private async buildAuthResponse(user: any): Promise<AuthRes> {
-    const payload = { id: user.id, email: user.email, username: user.username };
-    const accessToken = await this.jwtService.generateAccessToken(payload);
-
-    return { ...payload, accessToken };
   }
 }

@@ -49,8 +49,8 @@ const QuizCard = ({ quiz, currentUserId }: props) => {
                   <EllipsisVertical className='size-4' />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className='w-50'>
-                  <Tooltip>
-                    <TooltipTrigger className='cursor-pointer aria-disabled:cursor-default' aria-disabled={isEditDisabled}>
+                  <Tooltip open={isEditDisabled ? undefined : false}>
+                    <TooltipTrigger className='cursor-pointer aria-disabled:cursor-default w-full' aria-disabled={isEditDisabled}>
                       <Link to={`/create/${quiz.id}`} aria-disabled={isEditDisabled}>
                         <DropdownMenuItem title='Edytuj quiz'>
                           <Edit className='h-4 w-4 mr-2' /> Edytuj

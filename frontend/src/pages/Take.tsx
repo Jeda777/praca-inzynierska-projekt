@@ -23,6 +23,7 @@ const Take = () => {
   const userAnswers = useRef<{ questionId: number; answerIds: number[] }[]>([])
   const [selectedAnswers, setSelectedAnswers] = useState<number[]>([])
   const [quizResult, setQuizResult] = useState<(Quiz & { score: number }) | null>(null)
+  const solved = useRef(false)
 
   const {
     data: quizShare,
@@ -128,27 +129,30 @@ const Take = () => {
   const goToNextQuestion = () => {
     if (!quizData) return
     if (currentIndex + 1 >= questionIds.length) {
-      mutateResolveQuiz(
-        {
-          id: quizData.id,
-          code: params.get('code') || undefined,
-          data: {
-            answers: userAnswers.current,
+      if (solved.current === false) {
+        mutateResolveQuiz(
+          {
+            id: quizData.id,
+            code: params.get('code') || undefined,
+            data: {
+              answers: userAnswers.current,
+            },
           },
-        },
-        {
-          onSuccess: (data) => {
-            setQuizResult({
-              ...data,
-            })
+          {
+            onSuccess: (data) => {
+              setQuizResult({
+                ...data,
+              })
 
-            toast.success(`Quiz zakończony! Twój wynik: ${data.score}/${data.maxPoints}`)
+              toast.success(`Quiz zakończony! Twój wynik: ${data.score}/${data.maxPoints}`)
+            },
+            onError: () => {
+              toast.error('Wystąpił błąd podczas rozwiązywania quizu. Proszę spróbować ponownie.')
+            },
           },
-          onError: () => {
-            toast.error('Wystąpił błąd podczas rozwiązywania quizu. Proszę spróbować ponownie.')
-          },
-        },
-      )
+        )
+        solved.current = true
+      }
     } else {
       setCurrentIndex((prev) => prev + 1)
     }
@@ -159,6 +163,7 @@ const Take = () => {
     userAnswers.current = []
     setQuizResult(null)
     setCurrentIndex(0)
+    solved.current = false
   }
 
   useEffect(() => {

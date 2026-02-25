@@ -91,9 +91,9 @@ export const AnswerForm = withQuizForm({
           )}
         />
         <form.Subscribe
-          selector={(state) => state.values.questions[currentQuestionIndex].type}
-          children={(type) => {
-            if (type === QuestionType.TrueFalse) {
+          selector={(state) => state.values.questions[currentQuestionIndex]}
+          children={(question) => {
+            if (question.type === QuestionType.TrueFalse || question.answers.length === 1) {
               return null
             } else {
               return (

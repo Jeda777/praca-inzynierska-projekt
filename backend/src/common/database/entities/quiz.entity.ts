@@ -19,8 +19,8 @@ export class QuizEntity {
   @Column()
   title: string;
 
-  @Column()
-  description: string;
+  @Column({ type: 'varchar', nullable: true })
+  description: string | null;
 
   @Column({ name: 'is_public' })
   isPublic: boolean;

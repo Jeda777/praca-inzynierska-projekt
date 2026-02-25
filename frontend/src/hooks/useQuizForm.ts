@@ -42,7 +42,10 @@ const formSchema = z.object({
             }),
           )
           .min(2, 'Pytanie musi mieć co najmniej dwie odpowiedzi')
-          .max(255, 'Pytanie może mieć maksymalnie 255 odpowiedzi'),
+          .max(255, 'Pytanie może mieć maksymalnie 255 odpowiedzi')
+          .refine((answers) => answers.some((a) => a.isCorrect), {
+            message: 'Pytanie musi mieć co najmniej jedną poprawną odpowiedź',
+          }),
       }),
     )
     .min(1, 'Quiz musi zawierać co najmniej jedno pytanie')

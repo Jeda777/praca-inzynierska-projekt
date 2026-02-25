@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { logout as logoutCall } from '../services/authService'
 
 export interface UserData {
   id: number
@@ -20,7 +21,9 @@ export const useUserStore = create<UserStore>()(
       userData: null,
       setUserData: (data: UserData) => set({ userData: data }),
       logout: () => {
-        set({ userData: null })
+        logoutCall().finally(() => {
+          set({ userData: null })
+        })
       },
     }),
     {

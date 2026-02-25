@@ -48,20 +48,10 @@ export class QuizController {
   }
 
   @Get(':id')
-  @UseGuards(JwtOptionalGuard)
+  @UseGuards(JwtGuard)
   @ApiOkResponse({ type: QuizRes })
-  getQuiz(
-    @Param('id') quizId: number,
-    @User() user: TokenPayload,
-    @Query('includeCorrectAnswers') includeCorrectAnswers: boolean,
-  ) {
-    if (!user && includeCorrectAnswers) {
-      throw new BadRequestException(
-        'Authentication required to fetch quiz with correct answers.',
-      );
-    }
-
-    return this.quizService.getQuiz(quizId, user?.id, includeCorrectAnswers);
+  getQuiz(@Param('id') quizId: number, @User() user: TokenPayload) {
+    return this.quizService.getQuiz(quizId, user.id);
   }
 
   @Get(':id/attempt')

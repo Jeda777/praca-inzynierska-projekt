@@ -9,6 +9,7 @@ import { QuizModule } from './modules/quiz/quiz.module';
 import { QuizShareModule } from './modules/quiz-share/quiz-share.module';
 import { QuestionModule } from './modules/question/question.module';
 import { UserAnswerModule } from './modules/user-answer/user-answer.module';
+import { ThrottlerModule } from '@nestjs/throttler';
 
 @Module({
   imports: [
@@ -58,6 +59,14 @@ import { UserAnswerModule } from './modules/user-answer/user-answer.module';
       synchronize: false,
       logging: process.env.NODE_ENV !== 'production',
       autoLoadEntities: true,
+    }),
+    ThrottlerModule.forRoot({
+      throttlers: [
+        {
+          ttl: 60,
+          limit: 100,
+        },
+      ],
     }),
     // Modules
     JwtGlobalModule,
